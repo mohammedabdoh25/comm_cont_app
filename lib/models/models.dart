@@ -1,3 +1,5 @@
+typedef RowMap = Map<String, dynamic>;
+
 class Student {
   final int? id;
   final String name;
@@ -6,7 +8,6 @@ class Student {
   final double requiredAmount; // المبلغ المحدد الذي يجب دفعه
   final bool isExempt; // هل الطالب معفي؟
   final String? exemptReason; // سبب الإعفاء (يتيم، معسر، أبناء مدرسين...)
-  typedef RowMap = Map<String, dynamic>;
 
   Student({
     this.id,
@@ -113,4 +114,3 @@ const List<String> kSchoolGrades = [
   'الثاني الثانوي',
   'الثالث الثانوي',
 ];
-
