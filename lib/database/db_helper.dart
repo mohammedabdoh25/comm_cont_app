@@ -55,8 +55,12 @@ class DBHelper {
 
   Future<int> updateStudent(Student student) async {
     final db = await instance.database;
-    return await db.update('students', student.toMap(),
-        where: 'id = ?', whereArgs: [student.id]);
+    return await db.update(
+      'students',
+      student.toMap(),
+      where: 'id = ?',
+      whereArgs: [student.id],
+    );
   }
 
   Future<int> deleteStudent(int id) async {
@@ -78,8 +82,12 @@ class DBHelper {
       args.add('%$query%');
     }
 
-    final result = await db.query('students',
-        where: whereClause, whereArgs: args, orderBy: 'grade, name ASC');
+    final result = await db.query(
+      'students',
+      where: whereClause,
+      whereArgs: args,
+      orderBy: 'grade, name ASC',
+    );
     return result.map((e) => Student.fromMap(e)).toList();
   }
 
@@ -111,8 +119,10 @@ class DBHelper {
     String? month,
   }) async {
     final db = await instance.database;
-    String monthFilter = (month != null && month != 'الكل') ? "AND p.month = '$month'" : "";
-    String gradeFilter = (grade != null && grade != 'الكل') ? "WHERE s.grade = '$grade'" : "";
+    String monthFilter =
+        (month != null && month != 'الكل') ? "AND p.month = '$month'" : '';
+    String gradeFilter =
+        (grade != null && grade != 'الكل') ? "WHERE s.grade = '$grade'" : '';
 
     final sql = '''
       SELECT 
