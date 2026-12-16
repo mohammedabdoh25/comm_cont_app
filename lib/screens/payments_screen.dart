@@ -13,7 +13,7 @@ class PaymentsScreen extends StatefulWidget {
 
 class _PaymentsScreenState extends State<PaymentsScreen> {
   List<Student> _students = [];
-  List<RowMap> _recentPayments = [];
+  List<dynamic> _recentPayments = [];
   Student? _selectedStudent;
   final _amountCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
@@ -30,7 +30,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     final pays = await DBHelper.instance.getPaymentsWithStudents();
     setState(() {
       _students = studs.where((s) => !s.isExempt).toList();
-      _recentPayments = pays.cast>().toList();
+      _recentPayments = List.from(pays);
     });
   }
 
@@ -40,7 +40,8 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     if (amount <= 0) return;
 
     final now = DateTime.now();
-    final receiptNo = 'REC-${now.millisecondsSinceEpoch.toString().substring(7)}';
+    final receiptNo =
+        'REC-${now.millisecondsSinceEpoch.toString().substring(7)}';
     final dateStr = DateFormat('yyyy-MM-dd').format(now);
 
     final payment = Payment(
@@ -61,7 +62,8 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     await _loadData();
 
     // إصدار إشعار الدفع PDF مباشرة
-    await PdfGenerator.printPaymentReceipt(student: paidStudent, payment: payment);
+    await PdfGenerator.printPaymentReceipt(
+        student: paidStudent, payment: payment);
   }
 
   @override
@@ -73,28 +75,36 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
         children: [
           Card(
             elevation: 3,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('تسجيل سند قبض جديد', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  const Text('تسجيل سند قبض جديد',
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<Student>(
                     value: _selectedStudent,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'اختر الطالب (غير المعفيين)', border: OutlineInputBorder()),
+                    decoration: const InputDecoration(
+                        labelText: 'اختر الطالب (غير المعفيين)',
+                        border: OutlineInputBorder()),
                     items: _students.map((s) {
                       return DropdownMenuItem(
                         value: s,
-                        child: Text('${s.name} - ${s.grade} (المقرر: ${s.requiredAmount.toStringAsFixed(0)})'),
+                        child: Text(
+                            '${s.name} - ${s.grade} (المقرر: ${s.requiredAmount.toStringAsFixed(0)})'),
                       );
                     }).toList(),
                     onChanged: (s) {
                       setState(() {
                         _selectedStudent = s;
-                        if (s != null) _amountCtrl.text = s.requiredAmount.toStringAsFixed(0);
+                        if (s != null) {
+                          _amountCtrl.text = s.requiredAmount.toStringAsFixed(0);
+                        }
                       });
                     },
                   ),
@@ -105,14 +115,18 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                         child: TextField(
                           controller: _amountCtrl,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(labelText: 'المبلغ المدفوع', border: OutlineInputBorder()),
+                          decoration: const InputDecoration(
+                              labelText: 'المبلغ المدفوع',
+                              border: OutlineInputBorder()),
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: TextFormField(
                           initialValue: _selectedMonth,
-                          decoration: const InputDecoration(labelText: 'الشهر (YYYY-MM)', border: OutlineInputBorder()),
+                          decoration: const InputDecoration(
+                              labelText: 'الشهر (YYYY-MM)',
+                              border: OutlineInputBorder()),
                           onChanged: (v) => _selectedMonth = v,
                         ),
                       ),
@@ -121,7 +135,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: _notesCtrl,
-                    decoration: const InputDecoration(labelText: 'ملاحظات (اختياري)', border: OutlineInputBorder()),
+                    decoration: const InputDecoration(
+                        labelText: 'ملاحظات (اختياري)',
+                        border: OutlineInputBorder()),
                   ),
                   const SizedBox(height: 16),
                   FilledButton.icon(
@@ -134,14 +150,17 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          const Text('أحدث الإشعارات الصادرة', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          const Text('أحدث الإشعارات الصادرة',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          ..._recentPayments.map((p) {
+          ..._recentPayments.map((raw) {
+            final p = Map<String, dynamic>.from(raw as Map);
             return Card(
               child: ListTile(
                 leading: const Icon(Icons.receipt, color: Colors.teal),
                 title: Text('${p['studentName']} (${p['receiptNumber']})'),
-                subtitle: Text('المبلغ: ${p['amountPaid']} • شهر: ${p['month']} • التاريخ: ${p['paymentDate']}'),
+                subtitle: Text(
+                    'المبلغ: ${p['amountPaid']} • شهر: ${p['month']} • التاريخ: ${p['paymentDate']}'),
                 trailing: IconButton(
                   icon: const Icon(Icons.print, color: Colors.indigo),
                   onPressed: () async {
@@ -153,7 +172,8 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                       requiredAmount: (p['amountPaid'] as num).toDouble(),
                     );
                     final pay = Payment.fromMap(p);
-                    await PdfGenerator.printPaymentReceipt(student: st, payment: pay);
+                    await PdfGenerator.printPaymentReceipt(
+                        student: st, payment: pay);
                   },
                 ),
               ),
