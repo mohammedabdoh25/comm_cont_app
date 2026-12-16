@@ -15,7 +15,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
   String _selectedGrade = 'الكل';
   String _selectedMonth = DateFormat('yyyy-MM').format(DateTime.now());
   bool _allMonths = false;
-  List<RowMap> _summaryRows = [];
+  List<dynamic> _summaryRows = [];
 
   @override
   void initState() {
@@ -28,7 +28,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       grade: _selectedGrade,
       month: _allMonths ? 'الكل' : _selectedMonth,
     );
-    setState(() => _summaryRows = rows.cast>().toList());
+    setState(() => _summaryRows = List.from(rows));
   }
 
   @override
@@ -41,9 +41,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
             icon: const Icon(Icons.picture_as_pdf),
             tooltip: 'تصدير PDF',
             onPressed: () async {
-              final period = _allMonths ? 'كافة الأشهر' : 'شهر $_selectedMonth';
+              final period =
+                  _allMonths ? 'كافة الأشهر' : 'شهر $_selectedMonth';
               await PdfGenerator.printSummaryReport(
-                reportTitle: 'كشف المساهمة المجتمعية - الصف: $_selectedGrade ($period)',
+                reportTitle:
+                    'كشف المساهمة المجتمعية - الصف: $_selectedGrade ($period)',
                 rows: _summaryRows,
               );
             },
@@ -125,7 +127,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     DataColumn(label: Text('المتبقي')),
                     DataColumn(label: Text('الحالة')),
                   ],
-                  rows: _summaryRows.map((r) {
+                  rows: _summaryRows.map((raw) {
+                    final r = Map<String, dynamic>.from(raw as Map);
                     final bool isExempt = r['isExempt'] == 1;
                     final double req =
                         isExempt ? 0 : (r['requiredAmount'] as num).toDouble();
@@ -143,8 +146,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         : (paid >= req ? Colors.green : Colors.red);
 
                     return DataRow(cells: [
-                      DataCell(Text(r['name'])),
-                      DataCell(Text('${r['grade']} (${r['section']})')),
+                      DataCell(Text('${r['name'] ?? ''}')),
+                      DataCell(
+                          Text('${r['grade'] ?? ''} (${r['section'] ?? ''})')),
                       DataCell(Text(req.toStringAsFixed(0))),
                       DataCell(Text(paid.toStringAsFixed(0))),
                       DataCell(Text(rem.toStringAsFixed(0))),
