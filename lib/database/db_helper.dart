@@ -97,7 +97,7 @@ class DBHelper {
     return await db.insert('payments', payment.toMap());
   }
 
-  Future<List>> getPaymentsWithStudents({String? month}) async {
+  Future<List<dynamic>> getPaymentsWithStudents({String? month}) async {
     final db = await instance.database;
     String sql = '''
       SELECT p.*, s.name as studentName, s.grade as studentGrade, s.section as studentSection
@@ -114,7 +114,7 @@ class DBHelper {
   }
 
   // --- الاستعلامات المحاسبية والتلخيصية ---
-  Future<List>> getFinancialSummary({
+  Future<List<dynamic>> getFinancialSummary({
     String? grade,
     String? month,
   }) async {
