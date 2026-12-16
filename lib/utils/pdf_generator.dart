@@ -172,7 +172,7 @@ class PdfGenerator {
   // 2. إصدار التقارير التلخيصية والمحاسبية الشاملة
   static Future<void> printSummaryReport({
     required String reportTitle,
-    required List> rows,
+    required List<dynamic> rows,
   }) async {
     final font = await _loadArabicFont();
     final settings = await loadSettings();
