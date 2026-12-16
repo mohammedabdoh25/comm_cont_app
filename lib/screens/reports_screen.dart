@@ -28,7 +28,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       grade: _selectedGrade,
       month: _allMonths ? 'الكل' : _selectedMonth,
     );
-    setState(() => _summaryRows = rows);
+    setState(() => _summaryRows = rows.cast>().toList());
   }
 
   @override
