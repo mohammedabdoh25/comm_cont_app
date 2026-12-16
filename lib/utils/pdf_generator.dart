@@ -30,7 +30,8 @@ class PdfGenerator {
     return pw.Container(
       padding: const pw.EdgeInsets.only(bottom: 10),
       decoration: const pw.BoxDecoration(
-        border: pw.Border(bottom: pw.BorderSide(width: 1.5, color: PdfColors.grey700)),
+        border: pw.Border(
+            bottom: pw.BorderSide(width: 1.5, color: PdfColors.grey700)),
       ),
       child: pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -38,16 +39,19 @@ class PdfGenerator {
         children: [
           pw.Expanded(
             child: pw.Text(settings.headerRight,
-                textAlign: pw.TextAlign.right, style: const pw.TextStyle(fontSize: 10)),
+                textAlign: pw.TextAlign.right,
+                style: const pw.TextStyle(fontSize: 10)),
           ),
           pw.Expanded(
             child: pw.Text(settings.headerCenter,
                 textAlign: pw.TextAlign.center,
-                style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
+                style:
+                    pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
           ),
           pw.Expanded(
             child: pw.Text(settings.headerLeft,
-                textAlign: pw.TextAlign.left, style: const pw.TextStyle(fontSize: 10)),
+                textAlign: pw.TextAlign.left,
+                style: const pw.TextStyle(fontSize: 10)),
           ),
         ],
       ),
@@ -62,9 +66,11 @@ class PdfGenerator {
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           pw.Text(settings.footerRightSig,
-              textAlign: pw.TextAlign.center, style: const pw.TextStyle(fontSize: 10)),
+              textAlign: pw.TextAlign.center,
+              style: const pw.TextStyle(fontSize: 10)),
           pw.Text(settings.footerLeftSig,
-              textAlign: pw.TextAlign.center, style: const pw.TextStyle(fontSize: 10)),
+              textAlign: pw.TextAlign.center,
+              style: const pw.TextStyle(fontSize: 10)),
         ],
       ),
     );
@@ -98,26 +104,34 @@ class PdfGenerator {
                 pw.SizedBox(height: 10),
                 pw.Center(
                   child: pw.Container(
-                    padding: const pw.EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    padding: const pw.EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 4),
                     color: PdfColors.teal50,
-                    child: pw.Text('إشعار استلام مساهمة مجتمعية رقم (${payment.receiptNumber})',
-                        style: const pw.TextStyle(fontSize: 13, color: PdfColors.teal900)),
+                    child: pw.Text(
+                        'إشعار استلام مساهمة مجتمعية رقم (${payment.receiptNumber})',
+                        style: const pw.TextStyle(
+                            fontSize: 13, color: PdfColors.teal900)),
                   ),
                 ),
                 pw.SizedBox(height: 12),
                 pw.Row(
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
-                    pw.Text('استلمنا من الطالب/ة: ${student.name}', style: const pw.TextStyle(fontSize: 12)),
-                    pw.Text('التاريخ: ${payment.paymentDate}', style: const pw.TextStyle(fontSize: 11)),
+                    pw.Text('استلمنا من الطالب/ة: ${student.name}',
+                        style: const pw.TextStyle(fontSize: 12)),
+                    pw.Text('التاريخ: ${payment.paymentDate}',
+                        style: const pw.TextStyle(fontSize: 11)),
                   ],
                 ),
                 pw.SizedBox(height: 6),
                 pw.Row(
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
-                    pw.Text('الصف الدراسي: ${student.grade} (${student.section})', style: const pw.TextStyle(fontSize: 11)),
-                    pw.Text('عن شهر: ${payment.month}', style: const pw.TextStyle(fontSize: 11)),
+                    pw.Text(
+                        'الصف الدراسي: ${student.grade} (${student.section})',
+                        style: const pw.TextStyle(fontSize: 11)),
+                    pw.Text('عن شهر: ${payment.month}',
+                        style: const pw.TextStyle(fontSize: 11)),
                   ],
                 ),
                 pw.SizedBox(height: 8),
@@ -127,9 +141,12 @@ class PdfGenerator {
                   child: pw.Row(
                     mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                     children: [
-                      pw.Text('المبلغ المدفوع: ${payment.amountPaid.toStringAsFixed(0)} ${settings.currency}',
-                          style: const pw.TextStyle(fontSize: 13, color: PdfColors.green900)),
-                      pw.Text('المقرر الشهري: ${student.requiredAmount.toStringAsFixed(0)} ${settings.currency}',
+                      pw.Text(
+                          'المبلغ المدفوع: ${payment.amountPaid.toStringAsFixed(0)} ${settings.currency}',
+                          style: const pw.TextStyle(
+                              fontSize: 13, color: PdfColors.green900)),
+                      pw.Text(
+                          'المقرر الشهري: ${student.requiredAmount.toStringAsFixed(0)} ${settings.currency}',
                           style: const pw.TextStyle(fontSize: 11)),
                     ],
                   ),
@@ -137,7 +154,8 @@ class PdfGenerator {
                 if (payment.notes != null && payment.notes!.isNotEmpty)
                   pw.Padding(
                     padding: const pw.EdgeInsets.only(top: 6),
-                    child: pw.Text('ملاحظات: ${payment.notes}', style: const pw.TextStyle(fontSize: 10)),
+                    child: pw.Text('ملاحظات: ${payment.notes}',
+                        style: const pw.TextStyle(fontSize: 10)),
                   ),
                 pw.Spacer(),
                 _buildFooter(settings),
@@ -197,27 +215,41 @@ class PdfGenerator {
           pw.SizedBox(height: 10),
           pw.Center(
             child: pw.Text(reportTitle,
-                style: const pw.TextStyle(fontSize: 14, color: PdfColors.teal900)),
+                style:
+                    const pw.TextStyle(fontSize: 14, color: PdfColors.teal900)),
           ),
           pw.SizedBox(height: 10),
           // جدول البيانات الرئيسي
           pw.TableHelper.fromTextArray(
             context: context,
-            headerStyle: const pw.TextStyle(color: PdfColors.white, fontSize: 10),
+            headerStyle:
+                const pw.TextStyle(color: PdfColors.white, fontSize: 10),
             headerDecoration: const pw.BoxDecoration(color: PdfColors.teal800),
             cellStyle: const pw.TextStyle(fontSize: 9),
             cellAlignment: pw.Alignment.center,
-            headers: ['الحالة', 'المتبقي', 'المدفوع', 'المقرر', 'الصف', 'اسم الطالب', 'م'],
+            headers: [
+              'الحالة',
+              'المتبقي',
+              'المدفوع',
+              'المقرر',
+              'الصف',
+              'اسم الطالب',
+              'م'
+            ],
             data: List.generate(rows.length, (index) {
               final r = rows[index];
               final bool isExempt = r['isExempt'] == 1;
-              final double req = isExempt ? 0 : (r['requiredAmount'] as num).toDouble();
+              final double req =
+                  isExempt ? 0 : (r['requiredAmount'] as num).toDouble();
               final double paid = (r['totalPaid'] as num).toDouble();
-              final double rem = isExempt ? 0 : (req - paid).clamp(0, double.infinity);
+              final double rem =
+                  isExempt ? 0 : (req - paid).clamp(0, double.infinity);
 
               String status = isExempt
                   ? 'معفي (${r['exemptReason'] ?? ''})'
-                  : (paid >= req ? 'مسدد بالكامل' : (paid > 0 ? 'مسدد جزئياً' : 'لم يدفع'));
+                  : (paid >= req
+                      ? 'مسدد بالكامل'
+                      : (paid > 0 ? 'مسدد جزئياً' : 'لم يدفع'));
 
               return [
                 status,
@@ -242,14 +274,18 @@ class PdfGenerator {
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 pw.Text('الخلاصة المحاسبية والإحصائية:',
-                    style: const pw.TextStyle(fontSize: 11, color: PdfColors.teal900)),
+                    style: const pw.TextStyle(
+                        fontSize: 11, color: PdfColors.teal900)),
                 pw.SizedBox(height: 5),
                 pw.Row(
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
-                    pw.Text('إجمالي المطلوب تحصيله: ${totalRequired.toStringAsFixed(0)} ${settings.currency}'),
-                    pw.Text('إجمالي المحصل الفعلي: ${totalCollected.toStringAsFixed(0)} ${settings.currency}'),
-                    pw.Text('إجمالي المتبقي: ${totalRemaining.toStringAsFixed(0)} ${settings.currency}'),
+                    pw.Text(
+                        'إجمالي المطلوب تحصيله: ${totalRequired.toStringAsFixed(0)} ${settings.currency}'),
+                    pw.Text(
+                        'إجمالي المحصل الفعلي: ${totalCollected.toStringAsFixed(0)} ${settings.currency}'),
+                    pw.Text(
+                        'إجمالي المتبقي: ${totalRemaining.toStringAsFixed(0)} ${settings.currency}'),
                   ],
                 ),
                 pw.SizedBox(height: 5),
