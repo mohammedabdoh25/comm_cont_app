@@ -62,9 +62,16 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       child: DropdownButtonFormField<String>(
                         value: _selectedGrade,
                         isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'الصف الدراسي', border: OutlineInputBorder(), isDense: true),
+                        decoration: const InputDecoration(
+                          labelText: 'الصف الدراسي',
+                          border: OutlineInputBorder(),
+                          isDense: true,
+                        ),
                         items: ['الكل', ...kSchoolGrades]
-                            .map((g) => DropdownMenuItem(value: g, child: Text(g, overflow: TextOverflow.ellipsis)))
+                            .map((g) => DropdownMenuItem(
+                                  value: g,
+                                  child: Text(g, overflow: TextOverflow.ellipsis),
+                                ))
                             .toList(),
                         onChanged: (v) {
                           _selectedGrade = v!;
@@ -77,7 +84,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       child: TextFormField(
                         initialValue: _selectedMonth,
                         enabled: !_allMonths,
-                        decoration: const InputDecoration(labelText: 'الشهر (YYYY-MM)', border: OutlineInputBorder(), isDense: true),
+                        decoration: const InputDecoration(
+                          labelText: 'الشهر (YYYY-MM)',
+                          border: OutlineInputBorder(),
+                          isDense: true,
+                        ),
                         onChanged: (v) {
                           _selectedMonth = v;
                           _loadReportData();
@@ -87,7 +98,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ],
                 ),
                 CheckboxListTile(
-                  title: const Text('عرض الإجمالي التراكمي لكافة الأشهر (على مستوى الطالب/المدرسة)'),
+                  title: const Text(
+                    'عرض الإجمالي التراكمي لكافة الأشهر (على مستوى الطالب/المدرسة)',
+                  ),
                   value: _allMonths,
                   dense: true,
                   onChanged: (v) {
@@ -114,13 +127,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ],
                   rows: _summaryRows.map((r) {
                     final bool isExempt = r['isExempt'] == 1;
-                    final double req = isExempt ? 0 : (r['requiredAmount'] as num).toDouble();
+                    final double req =
+                        isExempt ? 0 : (r['requiredAmount'] as num).toDouble();
                     final double paid = (r['totalPaid'] as num).toDouble();
-                    final double rem = isExempt ? 0 : (req - paid).clamp(0, double.infinity);
+                    final double rem =
+                        isExempt ? 0 : (req - paid).clamp(0, double.infinity);
 
                     String status = isExempt
                         ? 'معفي'
-                        : (paid >= req ? 'مسدد' : (paid > 0 ? 'جزئي' : 'لم يدفع'));
+                        : (paid >= req
+                            ? 'مسدد'
+                            : (paid > 0 ? 'جزئي' : 'لم يدفع'));
                     Color badgeColor = isExempt
                         ? Colors.orange
                         : (paid >= req ? Colors.green : Colors.red);
@@ -131,7 +148,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       DataCell(Text(req.toStringAsFixed(0))),
                       DataCell(Text(paid.toStringAsFixed(0))),
                       DataCell(Text(rem.toStringAsFixed(0))),
-                      DataCell(Text(status, style: TextStyle(color: badgeColor, fontWeight: FontWeight.bold))),
+                      DataCell(Text(
+                        status,
+                        style: TextStyle(
+                            color: badgeColor, fontWeight: FontWeight.bold),
+                      )),
                     ]);
                   }).toList(),
                 ),
@@ -143,4 +164,3 @@ class _ReportsScreenState extends State<ReportsScreen> {
     );
   }
 }
-
