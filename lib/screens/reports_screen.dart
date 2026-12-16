@@ -15,7 +15,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
   String _selectedGrade = 'الكل';
   String _selectedMonth = DateFormat('yyyy-MM').format(DateTime.now());
   bool _allMonths = false;
-  List> _summaryRows = [];
+  List<RowMap> _summaryRows = [];
 
   @override
   void initState() {
