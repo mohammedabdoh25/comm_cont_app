@@ -30,7 +30,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     final pays = await DBHelper.instance.getPaymentsWithStudents();
     setState(() {
       _students = studs.where((s) => !s.isExempt).toList();
-      _recentPayments = pays;
+      _recentPayments = pays.cast>().toList();
     });
   }
 
