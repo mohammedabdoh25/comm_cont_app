@@ -13,7 +13,7 @@ class PaymentsScreen extends StatefulWidget {
 
 class _PaymentsScreenState extends State<PaymentsScreen> {
   List<Student> _students = [];
-  List> _recentPayments = [];
+  List<RowMap> _recentPayments = [];
   Student? _selectedStudent;
   final _amountCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
