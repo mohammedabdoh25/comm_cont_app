@@ -108,6 +108,19 @@ class DBHelper {
     return await db.insert('payments', payment.toMap());
   }
 
+  Future<List<RowMap>> getPaymentsForStudentInMonth(
+    int studentId,
+    String month,
+  ) async {
+    final db = await instance.database;
+    return await db.query(
+      'payments',
+      where: 'studentId = ? AND month = ?',
+      whereArgs: [studentId, month.trim()],
+      orderBy: 'id DESC',
+    );
+  }
+
   Future<List<RowMap>> getPaymentsWithStudents({String? month}) async {
     final db = await instance.database;
     String sql = '''
