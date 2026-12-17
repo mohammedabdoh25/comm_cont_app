@@ -53,6 +53,17 @@ class DBHelper {
     return await db.insert('students', student.toMap());
   }
 
+  Future<int> insertStudentsBatch(List<Student> students) async {
+    if (students.isEmpty) return 0;
+    final db = await instance.database;
+    final batch = db.batch();
+    for (final student in students) {
+      batch.insert('students', student.toMap());
+    }
+    final results = await batch.commit(noResult: false);
+    return results.length;
+  }
+
   Future<int> updateStudent(Student student) async {
     final db = await instance.database;
     return await db.update(
@@ -97,7 +108,7 @@ class DBHelper {
     return await db.insert('payments', payment.toMap());
   }
 
-  Future<List<dynamic>> getPaymentsWithStudents({String? month}) async {
+  Future<List<RowMap>> getPaymentsWithStudents({String? month}) async {
     final db = await instance.database;
     String sql = '''
       SELECT p.*, s.name as studentName, s.grade as studentGrade, s.section as studentSection
@@ -114,7 +125,7 @@ class DBHelper {
   }
 
   // --- الاستعلامات المحاسبية والتلخيصية ---
-  Future<List<dynamic>> getFinancialSummary({
+  Future<List<RowMap>> getFinancialSummary({
     String? grade,
     String? month,
   }) async {
