@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../database/db_helper.dart';
@@ -16,6 +17,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
   String _selectedMonth = DateFormat('yyyy-MM').format(DateTime.now());
   bool _allMonths = false;
   List<dynamic> _summaryRows = [];
+  Timer? _monthDebounce;
 
   @override
   void initState() {
@@ -23,11 +25,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
     _loadReportData();
   }
 
+  @override
+  void dispose() {
+    _monthDebounce?.cancel();
+    super.dispose();
+  }
+
   Future<void> _loadReportData() async {
     final rows = await DBHelper.instance.getFinancialSummary(
       grade: _selectedGrade,
       month: _allMonths ? 'الكل' : _selectedMonth,
     );
+    if (!mounted) return;
     setState(() => _summaryRows = List.from(rows));
   }
 
@@ -93,7 +102,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         ),
                         onChanged: (v) {
                           _selectedMonth = v;
-                          _loadReportData();
+                          _monthDebounce?.cancel();
+                          _monthDebounce = Timer(
+                            const Duration(milliseconds: 300),
+                            _loadReportData,
+                          );
                         },
                       ),
                     ),
