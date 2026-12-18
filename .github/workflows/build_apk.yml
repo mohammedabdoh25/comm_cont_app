@@ -35,17 +35,26 @@ jobs:
       - name: Generate valid mipmap icons
         run: |
           python3 - << 'EOF'
+          import struct, zlib
           from pathlib import Path
-          from PIL import Image, ImageDraw
 
-          src = Path("assets/icon.png")
-          if src.exists():
-              img = Image.open(src).convert("RGBA")
-          else:
-              img = Image.new("RGBA", (512, 512), (0, 105, 92, 255))
-              draw = ImageDraw.Draw(img)
-              draw.rounded_rectangle([64, 64, 448, 448], radius=96, fill=(0, 77, 64, 255))
-              draw.ellipse([156, 156, 356, 356], fill=(255, 213, 79, 255))
+          def make_png(size, rgba):
+              r, g, b, a = rgba
+              row = bytes([r, g, b, a]) * size
+              raw = b"".join(b"\x00" + row for _ in range(size))
+
+              def chunk(tag, data):
+                  crc = zlib.crc32(tag + data) & 0xFFFFFFFF
+                  return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", crc)
+
+              ihdr = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
+              idat = zlib.compress(raw, level=9)
+              return (
+                  b"\x89PNG\r\n\x1a\n"
+                  + chunk(b"IHDR", ihdr)
+                  + chunk(b"IDAT", idat)
+                  + chunk(b"IEND", b"")
+              )
 
           sizes = {
               "mipmap-mdpi": 48,
@@ -60,10 +69,7 @@ jobs:
               webp = out_dir / "ic_launcher.webp"
               if webp.exists():
                   webp.unlink()
-              img.resize((size, size), Image.Resampling.LANCZOS).save(
-                  out_dir / "ic_launcher.png",
-                  format="PNG",
-              )
+              (out_dir / "ic_launcher.png").write_bytes(make_png(size, (0, 105, 92, 255)))
           EOF
 
       - name: Get dependencies
