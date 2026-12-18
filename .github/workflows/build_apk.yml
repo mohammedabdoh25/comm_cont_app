@@ -32,30 +32,19 @@ jobs:
           class MainActivity : FlutterActivity()
           EOF
 
-      - name: Generate valid mipmap icons
+      - name: Install Pillow & generate mipmap icons from assets/icon.png
         run: |
+          python3 -m pip install --quiet --upgrade pip
+          python3 -m pip install --quiet Pillow
           python3 - << 'EOF'
-          import struct, zlib
           from pathlib import Path
+          from PIL import Image
 
-          def make_png(size, rgba):
-              r, g, b, a = rgba
-              row = bytes([r, g, b, a]) * size
-              raw = b"".join(b"\x00" + row for _ in range(size))
+          src = Path("assets/icon.png")
+          if not src.exists():
+              raise SystemExit("assets/icon.png not found")
 
-              def chunk(tag, data):
-                  crc = zlib.crc32(tag + data) & 0xFFFFFFFF
-                  return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", crc)
-
-              ihdr = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
-              idat = zlib.compress(raw, level=9)
-              return (
-                  b"\x89PNG\r\n\x1a\n"
-                  + chunk(b"IHDR", ihdr)
-                  + chunk(b"IDAT", idat)
-                  + chunk(b"IEND", b"")
-              )
-
+          img = Image.open(src).convert("RGBA")
           sizes = {
               "mipmap-mdpi": 48,
               "mipmap-hdpi": 72,
@@ -69,7 +58,10 @@ jobs:
               webp = out_dir / "ic_launcher.webp"
               if webp.exists():
                   webp.unlink()
-              (out_dir / "ic_launcher.png").write_bytes(make_png(size, (0, 105, 92, 255)))
+              img.resize((size, size), Image.Resampling.LANCZOS).save(
+                  out_dir / "ic_launcher.png",
+                  format="PNG",
+              )
           EOF
 
       - name: Get dependencies
