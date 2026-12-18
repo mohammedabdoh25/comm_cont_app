@@ -1,5 +1,5 @@
+import 'dart:async';
 import 'dart:io';
-import 'package:excel/excel.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../database/db_helper.dart';
@@ -20,11 +20,18 @@ class _StudentsScreenState extends State<StudentsScreen> {
   String _searchQuery = '';
   double _defaultFee = 1000.0;
   bool _isImporting = false;
+  Timer? _searchDebounce;
 
   @override
   void initState() {
     super.initState();
     _initScreen();
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    super.dispose();
   }
 
   Future<void> _initScreen() async {
@@ -67,26 +74,6 @@ class _StudentsScreenState extends State<StudentsScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('تعذر قراءة ملف الإكسل المختار')),
-          );
-        }
-        return;
-      }
-
-      final excel = Excel.decodeBytes(bytes);
-      if (excel.tables.isEmpty) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('ملف الإكسل لا يحتوي على أوراق عمل')),
-          );
-        }
-        return;
-      }
-
-      final sheet = excel.tables[excel.tables.keys.first];
-      if (sheet == null || sheet.rows.length <= 1) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('لا توجد بيانات طلاب في ملف الإكسل')),
           );
         }
         return;
@@ -282,7 +269,11 @@ class _StudentsScreenState extends State<StudentsScreen> {
                   ),
                   onChanged: (v) {
                     _searchQuery = v.trim();
-                    _loadStudents();
+                    _searchDebounce?.cancel();
+                    _searchDebounce = Timer(
+                      const Duration(milliseconds: 250),
+                      _loadStudents,
+                    );
                   },
                 ),
                 const SizedBox(height: 8),
