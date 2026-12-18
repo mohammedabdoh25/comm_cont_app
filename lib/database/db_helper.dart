@@ -17,10 +17,19 @@ class DBHelper {
   Future<Database> _initDB(String filePath) async {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, filePath);
-    return await openDatabase(path, version: 1, onCreate: _createDB);
+    return await openDatabase(
+      path,
+      version: 2,
+      onCreate: _createDB,
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await _createIndexes(db);
+        }
+      },
+    );
   }
 
-  Future _createDB(Database db, int version) async {
+  Future<void> _createDB(Database db, int version) async {
     await db.execute('''
       CREATE TABLE students (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -45,6 +54,20 @@ class DBHelper {
         FOREIGN KEY (studentId) REFERENCES students (id) ON DELETE CASCADE
       )
     ''');
+
+    await _createIndexes(db);
+  }
+
+  Future<void> _createIndexes(Database db) async {
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_students_grade_name ON students(grade, name)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_payments_student_month ON payments(studentId, month)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_payments_month ON payments(month)',
+    );
   }
 
   // --- عمليات الطلاب ---
@@ -143,10 +166,19 @@ class DBHelper {
     String? month,
   }) async {
     final db = await instance.database;
-    String monthFilter =
-        (month != null && month != 'الكل') ? "AND p.month = '$month'" : '';
-    String gradeFilter =
-        (grade != null && grade != 'الكل') ? "WHERE s.grade = '$grade'" : '';
+    final List<String> joinConditions = ['s.id = p.studentId'];
+    final List<dynamic> args = [];
+
+    if (month != null && month != 'الكل' && month.trim().isNotEmpty) {
+      joinConditions.add('p.month = ?');
+      args.add(month.trim());
+    }
+
+    String whereClause = '';
+    if (grade != null && grade != 'الكل' && grade.trim().isNotEmpty) {
+      whereClause = 'WHERE s.grade = ?';
+      args.add(grade.trim());
+    }
 
     final sql = '''
       SELECT 
@@ -159,11 +191,11 @@ class DBHelper {
         s.exemptReason,
         COALESCE(SUM(p.amountPaid), 0) as totalPaid
       FROM students s
-      LEFT JOIN payments p ON s.id = p.studentId $monthFilter
-      $gradeFilter
+      LEFT JOIN payments p ON ${joinConditions.join(' AND ')}
+      $whereClause
       GROUP BY s.id
       ORDER BY s.grade, s.name ASC
     ''';
-    return await db.rawQuery(sql);
+    return await db.rawQuery(sql, args);
   }
 }
