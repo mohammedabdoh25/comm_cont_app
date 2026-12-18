@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
 
 class PdfGenerator {
+  static pw.Font? _cachedArabicFont;
+
   static Future<AppSettings> loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
     final def = AppSettings();
@@ -21,8 +23,10 @@ class PdfGenerator {
   }
 
   static Future<pw.Font> _loadArabicFont() async {
+    if (_cachedArabicFont != null) return _cachedArabicFont!;
     final fontData = await rootBundle.load('assets/fonts/Amiri-Regular.ttf');
-    return pw.Font.ttf(fontData);
+    _cachedArabicFont = pw.Font.ttf(fontData);
+    return _cachedArabicFont!;
   }
 
   // ترويسة ثلاثية مطابقة للإكسل (يمين - وسط - يسار)
