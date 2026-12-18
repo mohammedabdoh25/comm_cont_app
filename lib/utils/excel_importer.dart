@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'package:excel/excel.dart';
 import 'package:file_picker/file_picker.dart';
 import '../models/models.dart';
@@ -80,36 +81,38 @@ class ExcelImporter {
     }
 
     try {
-      final excel = Excel.decodeBytes(bytes);
-      if (excel.tables.isEmpty) {
-        return const ExcelImportResult(
-          importedCount: 0,
-          skippedCount: 0,
-          errorMessage: 'ملف الإكسل لا يحتوي على أي أوراق عمل.',
-        );
-      }
+      final students = await extractStudentsFromBytes(
+        bytes,
+        defaultFee: defaultFee,
+      );
+      return ExcelImportResult(
+        importedCount: students.length,
+        skippedCount: 0,
+      );
+    } catch (e) {
+      return ExcelImportResult(
+        importedCount: 0,
+        skippedCount: 0,
+        errorMessage: 'حدث خطأ أثناء قراءة ملف الإكسل: $e',
+      );
+    }
+  }
 
-      final firstSheetName = excel.tables.keys.first;
-      final sheet = excel.tables[firstSheetName];
-      if (sheet == null || sheet.rows.length <= 1) {
-        return const ExcelImportResult(
-          importedCount: 0,
-          skippedCount: 0,
-          errorMessage: 'ورقة العمل فارغة أو تحتوي على صف العناوين فقط.',
-        );
-      }
+  static Future<List<Student>> extractStudentsFromBytes(
+    List<int> bytes, {
+    required double defaultFee,
+  }) async {
+    return await Isolate.run(() {
+      final excel = Excel.decodeBytes(bytes);
+      if (excel.tables.isEmpty) return <Student>[];
+      final sheet = excel.tables[excel.tables.keys.first];
+      if (sheet == null || sheet.rows.length <= 1) return <Student>[];
 
       final List<Student> students = [];
-      int skipped = 0;
-
-      // تخطي الصف الأول (العناوين) والبدء من الصف الثاني
       for (int i = 1; i < sheet.rows.length; i++) {
         final row = sheet.rows[i];
         final name = row.isNotEmpty ? _cellToString(row[0]) : '';
-        if (name.isEmpty) {
-          skipped++;
-          continue;
-        }
+        if (name.isEmpty) continue;
 
         final rawGrade = row.length > 1 ? _cellToString(row[1]) : '';
         final grade = kSchoolGrades.contains(rawGrade)
@@ -141,65 +144,7 @@ class ExcelImporter {
           ),
         );
       }
-
-      return ExcelImportResult(
-        importedCount: students.length,
-        skippedCount: skipped,
-      );
-    } catch (e) {
-      return ExcelImportResult(
-        importedCount: 0,
-        skippedCount: 0,
-        errorMessage: 'حدث خطأ أثناء قراءة ملف الإكسل: $e',
-      );
-    }
-  }
-
-  static Future<List<Student>> extractStudentsFromBytes(
-    List<int> bytes, {
-    required double defaultFee,
-  }) async {
-    final excel = Excel.decodeBytes(bytes);
-    if (excel.tables.isEmpty) return [];
-    final sheet = excel.tables[excel.tables.keys.first];
-    if (sheet == null || sheet.rows.length <= 1) return [];
-
-    final List<Student> students = [];
-    for (int i = 1; i < sheet.rows.length; i++) {
-      final row = sheet.rows[i];
-      final name = row.isNotEmpty ? _cellToString(row[0]) : '';
-      if (name.isEmpty) continue;
-
-      final rawGrade = row.length > 1 ? _cellToString(row[1]) : '';
-      final grade = kSchoolGrades.contains(rawGrade)
-          ? rawGrade
-          : (rawGrade.isNotEmpty ? rawGrade : kSchoolGrades.first);
-
-      final rawSection = row.length > 2 ? _cellToString(row[2]) : '';
-      final section = rawSection.isNotEmpty ? rawSection : 'أ';
-
-      final parsedAmount = row.length > 3 ? _cellToDouble(row[3]) : null;
-      final requiredAmount = parsedAmount ?? defaultFee;
-
-      final rawExempt = row.length > 4 ? _cellToString(row[4]) : '';
-      final isExempt = _parseExempt(rawExempt);
-
-      final rawReason = row.length > 5 ? _cellToString(row[5]) : '';
-      final exemptReason = isExempt
-          ? (rawReason.isNotEmpty ? rawReason : 'معفى')
-          : (rawReason.isNotEmpty ? rawReason : null);
-
-      students.add(
-        Student(
-          name: name,
-          grade: grade,
-          section: section,
-          requiredAmount: isExempt ? 0 : requiredAmount,
-          isExempt: isExempt,
-          exemptReason: exemptReason,
-        ),
-      );
-    }
-    return students;
+      return students;
+    });
   }
 }
